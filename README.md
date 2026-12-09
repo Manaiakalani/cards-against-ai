@@ -1,15 +1,20 @@
-# Cards Against AI
-
-<img src="docs/screenshot.png" alt="Cards Against AI lobby, with a black prompt card and a white response card" width="800" />
-
-Fill-in-the-blank prompts about AI slop, Slack, startups, and 3am pages. Play in the browser: no account, no install. Host a live room, deal async when friends can't stay online, or go solo against bots.
+<div align="center">
+  <img src="public/icon.svg" alt="Cards Against AI logo" width="96" />
+  <h1>Cards Against AI</h1>
+  <p>Fill-in-the-blank prompts about AI slop, Slack, startups, and 3am pages. Play in the browser: no account, no install. Host a live room, deal async when friends can't stay online, or go solo against bots.</p>
+  <p>
+    <a href="https://github.com/Manaiakalani/cards-against-ai/actions/workflows/deploy.yml"><img src="https://github.com/Manaiakalani/cards-against-ai/actions/workflows/deploy.yml/badge.svg" alt="Deploy to GitHub Pages" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/Manaiakalani/cards-against-ai" alt="License: MIT" /></a>
+  </p>
+  <p>
+    <a href="#features">Features</a> &middot;
+    <a href="#tech-stack">Tech stack</a> &middot;
+    <a href="#license">License</a>
+  </p>
+  <img src="docs/screenshot.png" alt="Cards Against AI lobby, with a black prompt card and a white response card" width="800" />
+</div>
 
 **[Play now](https://cards.tinyinternet.company/)** · [GitHub Pages mirror](https://manaiakalani.github.io/cards-against-ai/) · [Submit a deck](https://github.com/Manaiakalani/cards-against-ai/issues/new)
-
-<p>
-  <a href="https://github.com/Manaiakalani/cards-against-ai/actions/workflows/deploy.yml"><img src="https://github.com/Manaiakalani/cards-against-ai/actions/workflows/deploy.yml/badge.svg" alt="Deploy to GitHub Pages" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Manaiakalani/cards-against-ai" alt="License: MIT" /></a>
-</p>
 
 ## What
 
