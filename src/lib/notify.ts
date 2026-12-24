@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase'
+import { ensureSupabaseUser, loadSupabase } from '@/lib/supabase'
 import { registerServiceWorker } from '@/lib/pwa'
 import { alertsMuted } from '@/lib/pushStore'
 
@@ -28,7 +28,8 @@ export async function requestTurnPush(roomCode: string, exceptPlayerId: string) 
   if (!roomCode) return
   try {
     const supabase = await loadSupabase()
-    if (!supabase) return
+    const user = await ensureSupabaseUser()
+    if (!supabase || !user) return
     await supabase.functions.invoke('notify-turn', {
       body: { roomCode, exceptPlayerId },
     })

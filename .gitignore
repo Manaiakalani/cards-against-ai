@@ -41,6 +41,9 @@ supabase/*
 *.sql
 dump.sql
 *.dump
+# Schema migrations are source, unlike local SQL setup/dumps above.
+!supabase/migrations/
+!supabase/migrations/*.sql
 
 # vercel
 .vercel

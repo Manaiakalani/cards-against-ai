@@ -1,4 +1,4 @@
-import { loadSupabase } from '@/lib/supabase'
+import { ensureSupabaseUser, loadSupabase } from '@/lib/supabase'
 import type { PushSub } from '@/types/game'
 
 const MUTE_KEY = 'cai-alerts-muted'
@@ -34,11 +34,13 @@ export function subscribeAlertsChange(callback: () => void) {
 
 export async function savePushSubscription(roomCode: string, playerId: string, sub: PushSub) {
   const supabase = await loadSupabase()
-  if (!supabase) return false
+  const user = await ensureSupabaseUser()
+  if (!supabase || !user) return false
   const { error } = await supabase.from('push_subscriptions').upsert({
     endpoint: sub.endpoint,
     room_code: roomCode.toUpperCase(),
     player_id: playerId,
+    user_id: user.id,
     p256dh: sub.p256dh,
     auth: sub.auth,
     updated_at: new Date().toISOString(),
@@ -48,6 +50,7 @@ export async function savePushSubscription(roomCode: string, playerId: string, s
 
 export async function deletePushSubscription(endpoint: string) {
   const supabase = await loadSupabase()
-  if (!supabase || !endpoint) return
-  await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint)
+  const user = await ensureSupabaseUser()
+  if (!supabase || !user || !endpoint) return
+  await supabase.from('push_subscriptions').delete().eq('endpoint', endpoint).eq('user_id', user.id)
 }
