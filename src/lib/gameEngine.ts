@@ -190,14 +190,15 @@ export function startGame(
 
   const existingHumans = state.players.filter((p) => !p.isBot).map(clonePlayer)
 
+  const existingHost = existingHumans.find((p) => p.isHost) ?? existingHumans[0]
   let human: Player
-  if (existingHumans.length > 0 && existingHumans[0].id === 'player-1') {
-    human = { ...existingHumans[0], name: playerName || existingHumans[0].name }
+  if (existingHost) {
+    human = { ...existingHost, name: playerName || existingHost.name, isHost: true }
   } else {
     human = createHumanPlayer(playerName)
   }
 
-  const remotes = existingHumans.filter((p) => p.id !== 'player-1')
+  const remotes = existingHumans.filter((p) => p.id !== human.id)
   const roster = pickRandomBots(botCount)
   const bots = Array.from({ length: botCount }, (_, i) => createBot(i, roster))
   const allPlayers = [human, ...remotes, ...bots].map(clonePlayer)

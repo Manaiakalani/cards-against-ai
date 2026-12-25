@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { getSupabase, loadSupabase } from '@/lib/supabase'
+import { ensureSupabaseUser, getSupabase, loadSupabase } from '@/lib/supabase'
 import {
   createAsyncGame,
   fetchAsyncGame,
@@ -159,7 +159,8 @@ export function useAsyncGame(gameEngine: GameEngine) {
       setError(null)
       requestTurnNotifications()
       const roomCode = engine.generateRoomCode()
-      const hostId = 'player-1'
+      const user = await ensureSupabaseUser()
+      const hostId = user?.id ?? 'player-1'
       const next = beginHostedLobby({
         roomCode,
         playMode: 'async',
@@ -232,7 +233,8 @@ export function useAsyncGame(gameEngine: GameEngine) {
         return false
       }
 
-      const newId = generatePlayerId()
+      const user = await ensureSupabaseUser()
+      const newId = user?.id ?? generatePlayerId()
       roomRef.current = code
       playerRef.current = newId
       versionRef.current = snap.version

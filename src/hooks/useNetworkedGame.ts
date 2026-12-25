@@ -276,15 +276,15 @@ export function useNetworkedGame(engine: GameEngine) {
   }, [asyncGame, mp, engine])
 
   const hostGame = useCallback(
-    (playerInfo: PlayerInfo) => {
+    async (playerInfo: PlayerInfo) => {
       requestTurnNotifications()
-      const { roomCode } = mp.createRoom(playerInfo)
+      const { roomCode, playerId } = await mp.createRoom(playerInfo)
       const next = engine.beginHostedLobby({
         roomCode,
         playMode: 'live',
-        host: { id: 'player-1', ...playerInfo },
+        host: { id: playerId, ...playerInfo },
       })
-      saveMembership(roomCode, { playerId: 'player-1', ...playerInfo })
+      saveMembership(roomCode, { playerId, ...playerInfo })
       void asyncGame.seedBackup(next)
     },
     [mp, engine, asyncGame.seedBackup],
@@ -300,7 +300,7 @@ export function useNetworkedGame(engine: GameEngine) {
         return
       }
 
-      const { playerId } = mp.joinRoom(code, playerInfo)
+      const { playerId } = await mp.joinRoom(code, playerInfo)
       saveMembership(code, { playerId, ...playerInfo })
 
       for (let i = 0; i < 30; i++) {
@@ -349,6 +349,9 @@ export function useNetworkedGame(engine: GameEngine) {
       ? mp.mpState.playerId
       : 'player-1'
 
+  const asyncHostId = engine.gameState.players.find((p) => p.isHost && !p.isBot)?.id
+  const isAsyncHost = isAsync && !!myPlayerId && myPlayerId === asyncHostId
+
   const asyncGames = useSyncExternalStore(subscribeGames, listAsyncGames, getEmptyAsyncGames)
 
   const asyncRoomCode = engine.gameState.roomCode
@@ -383,9 +386,10 @@ export function useNetworkedGame(engine: GameEngine) {
       mpState,
       presencePlayers: mp.presencePlayers,
       isMultiplayer: mp.isMultiplayer || isAsync,
-      isHost: isAsync ? myPlayerId === 'player-1' : mp.isHost,
-      isClient: isAsync ? myPlayerId !== 'player-1' : mp.isClient,
+      isHost: isAsync ? isAsyncHost : mp.isHost,
+      isClient: isAsync ? !isAsyncHost : mp.isClient,
       isAsync,
+      isAsyncHost,
       myPlayerId,
       hostGame,
       hostAsyncGame: asyncGame.hostAsyncGame,
@@ -420,6 +424,7 @@ export function useNetworkedGame(engine: GameEngine) {
       mp.isClient,
       mp.disconnect,
       isAsync,
+      isAsyncHost,
       myPlayerId,
       hostGame,
       asyncGame.hostAsyncGame,

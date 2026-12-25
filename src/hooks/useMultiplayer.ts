@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback, useRef, useEffect, useLayoutEffect } from 'react'
-import { getSupabase, loadSupabase } from '@/lib/supabase'
+import { ensureSupabaseUser, getSupabase, loadSupabase } from '@/lib/supabase'
 import {
   parsePresencePlayer,
   parseBroadcastGameState,
@@ -237,9 +237,13 @@ export function useMultiplayer(options: UseMultiplayerOptions = {}) {
 
   /** Host creates a new room */
   const createRoom = useCallback(
-    (playerInfo: { name: string; avatar: string; avatarBg: string }) => {
+    async (playerInfo: { name: string; avatar: string; avatarBg: string }) => {
       const roomCode = generateRoomCode()
-      const playerId = 'player-1' // Host is always player-1
+      // Bind the player identity to the Supabase auth user (anonymous auth is
+      // enough) so another browser cannot claim the host's ID. Fall back to
+      // the local ID only when Supabase auth is unavailable (offline/dev).
+      const user = await ensureSupabaseUser()
+      const playerId = user?.id ?? 'player-1'
 
       setMpState({
         role: 'host',
@@ -257,11 +261,12 @@ export function useMultiplayer(options: UseMultiplayerOptions = {}) {
 
   /** Client joins an existing room */
   const joinRoom = useCallback(
-    (
+    async (
       roomCode: string,
       playerInfo: { name: string; avatar: string; avatarBg: string }
     ) => {
-      const playerId = generatePlayerId()
+      const user = await ensureSupabaseUser()
+      const playerId = user?.id ?? generatePlayerId()
 
       setMpState({
         role: 'client',
@@ -284,7 +289,7 @@ export function useMultiplayer(options: UseMultiplayerOptions = {}) {
 
       // Send personalized state to each non-host, non-bot player
       const remotePlayers = state.players.filter(
-        (p) => !p.isBot && p.id !== 'player-1'
+        (p) => !p.isBot && !p.isHost
       )
 
       for (const player of remotePlayers) {
