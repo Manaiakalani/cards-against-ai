@@ -101,11 +101,14 @@ function MenuChip({
 
 export function HelpModal({ open, onClose }: HelpModalProps) {
   const [pane, setPane] = useState<HelpPane>('rules')
+  const [prevOpen, setPrevOpen] = useState(open)
   const [bodyEl, setBodyEl] = useState<HTMLDivElement | null>(null)
 
-  useEffect(() => {
+  // Reset to the rules pane each time the modal opens (adjust state during render).
+  if (open !== prevOpen) {
+    setPrevOpen(open)
     if (open) setPane('rules')
-  }, [open])
+  }
 
   useEffect(() => {
     bodyEl?.scrollTo({ top: 0 })

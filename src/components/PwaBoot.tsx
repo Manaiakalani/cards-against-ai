@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useGame } from '@/contexts/GameContext'
 import { isIosSafari, isStandaloneDisplay, listenForNotificationOpen, registerServiceWorker } from '@/lib/pwa'
 
@@ -9,11 +9,19 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>
 }
 
+const subscribeNoop = () => () => {}
+const getStandaloneClient = () => isStandaloneDisplay()
+const getStandaloneServer = () => false
+const getIosHintClient = () => isIosSafari() && !isStandaloneDisplay()
+const getIosHintServer = () => false
+
 export function PwaBoot() {
   const { gameState } = useGame()
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null)
-  const [iosHint, setIosHint] = useState(false)
   const [dismissed, setDismissed] = useState(false)
+  // Browser-only display-mode / UA checks, hydration-safe via server snapshot.
+  const standalone = useSyncExternalStore(subscribeNoop, getStandaloneClient, getStandaloneServer)
+  const iosHint = useSyncExternalStore(subscribeNoop, getIosHintClient, getIosHintServer)
 
   useEffect(() => {
     void registerServiceWorker()
@@ -23,7 +31,6 @@ export function PwaBoot() {
       setInstallEvent(event as BeforeInstallPromptEvent)
     }
     window.addEventListener('beforeinstallprompt', onPrompt)
-    setIosHint(isIosSafari() && !isStandaloneDisplay())
     return () => {
       window.removeEventListener('beforeinstallprompt', onPrompt)
       stop()
@@ -32,7 +39,7 @@ export function PwaBoot() {
 
   const onLobby = gameState.phase === 'lobby'
   const onHome = gameState.phase === 'menu'
-  if (dismissed || isStandaloneDisplay()) return null
+  if (dismissed || standalone) return null
   const showAndroid = Boolean(installEvent) && (onHome || onLobby)
   const showIos = iosHint && onLobby
   if (!showAndroid && !showIos) return null

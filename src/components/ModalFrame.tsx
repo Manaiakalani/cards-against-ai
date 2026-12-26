@@ -1,10 +1,14 @@
 'use client'
 
-import { useEffect, useCallback, useState, type ReactNode } from 'react'
+import { useEffect, useCallback, useSyncExternalStore, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { m, AnimatePresence } from 'framer-motion'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 import { lockModalOpen } from '@/lib/modalOpen'
+
+const subscribeNoop = () => () => {}
+const getMountedClient = () => true
+const getMountedServer = () => false
 
 export function ModalCloseButton({
   onClick,
@@ -52,8 +56,9 @@ export function ModalFrame({
   }, [open, handleEsc])
 
   const trapRef = useFocusTrap<HTMLDivElement>(open)
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  // Portals can only render on the client; useSyncExternalStore gives a
+  // hydration-safe "mounted" flag without a setState-in-effect.
+  const mounted = useSyncExternalStore(subscribeNoop, getMountedClient, getMountedServer)
   useEffect(() => {
     if (!open) return
     lockModalOpen(true)

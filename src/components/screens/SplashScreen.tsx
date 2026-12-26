@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useMemo, type CSSProperties, type ReactNode } from 'react'
+import { useState, useEffect, useMemo, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 import { m } from 'framer-motion'
 import { useGame } from '@/contexts/GameContext'
 import { deckMeta } from '@/data/deckMeta'
@@ -47,6 +47,9 @@ function clearRoomParam() {
   const next = `${url.pathname}${url.search}${url.hash}`
   window.history.replaceState({}, '', next)
 }
+
+const subscribeNoop = () => () => {}
+const getRoomParamServer = () => ''
 
 const DEFAULT_HOST = { name: 'Host', avatar: '🦄', avatarBg: '#FFD700' }
 
@@ -106,24 +109,31 @@ export default function SplashScreen() {
   const [joinName, setJoinName] = useState('')
   const [joining, setJoining] = useState(false)
   const [asyncBusy, setAsyncBusy] = useState(false)
+  const [adoptedRoom, setAdoptedRoom] = useState('')
 
   const totalCards = useMemo(
     () => deckMeta.reduce((sum, d) => sum + d.blackCount + d.whiteCount, 0),
     []
   )
 
+  // Read ?room= on the client after hydration (server snapshot is empty).
+  const roomParam = useSyncExternalStore(subscribeNoop, readRoomParam, getRoomParamServer)
+
+  // Adopt the room param into local state during render (no setState in effect).
+  if (roomParam && roomParam !== adoptedRoom) {
+    setAdoptedRoom(roomParam)
+    setJoinCode(roomParam)
+    if (!getMembership(roomParam)) setShowJoin(true)
+  }
+
   useEffect(() => {
-    const room = readRoomParam()
-    if (room.length !== 6) return
+    if (!roomParam) return
     requestTurnNotifications()
-    setJoinCode(room)
     clearRoomParam()
-    if (getMembership(room)) {
-      void resumeAsyncGame(room)
-      return
+    if (getMembership(roomParam)) {
+      void resumeAsyncGame(roomParam)
     }
-    setShowJoin(true)
-  }, [resumeAsyncGame])
+  }, [roomParam, resumeAsyncGame])
 
   useEffect(() => {
     if (showJoin) requestTurnNotifications()
