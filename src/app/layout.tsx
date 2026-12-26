@@ -31,12 +31,19 @@ export const metadata: Metadata = {
     "The unhinged party card game for the chronically online. Play with AI bots in this Cards Against Humanity-inspired game.",
   keywords: [
     "cards against humanity",
+    "cards against ai",
     "party game",
     "card game",
+    "browser party game",
+    "fill in the blank game",
+    "multiplayer card game",
+    "async party game",
     "AI",
     "multiplayer",
   ],
   authors: [{ name: "Cards Against AI" }],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
   openGraph: {
     title: "Cards Against AI",
     description: "The unhinged party card game for the chronically online",
@@ -66,6 +73,29 @@ export const metadata: Metadata = {
     title: "Cards Against AI",
     statusBarStyle: "black-translucent",
   },
+};
+
+// Structured data: free to play in the browser, no account required.
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Cards Against AI",
+  url: SITE_URL,
+  description:
+    "The unhinged party card game for the chronically online. Play with AI bots in this Cards Against Humanity-inspired game.",
+  applicationCategory: "GameApplication",
+  operatingSystem: "Any modern web browser",
+  browserRequirements: "Requires JavaScript",
+  inLanguage: "en",
+  isAccessibleForFree: true,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  genre: ["Party game", "Card game"],
+  author: {
+    "@type": "Organization",
+    name: "Manaiakalani",
+    url: "https://github.com/Manaiakalani",
+  },
+  license: "https://opensource.org/licenses/MIT",
 };
 
 export const viewport: Viewport = {
@@ -102,6 +132,10 @@ export default function RootLayout({
       <head>
         {/* Prevent dark-mode FOUC: apply saved theme before first paint */}
         <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('cai-theme');if(!t){t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'}document.documentElement.setAttribute('data-theme',t)}catch(e){}})()` }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <Analytics />
       </head>
       <body>
